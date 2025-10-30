@@ -4,7 +4,7 @@
 
 **🎯 一个简洁高效的 Tampermonkey 脚本，帮你过滤 Linux.do 论坛中不想看的内容**
 
-[![Version](https://img.shields.io/badge/version-4.1.0-blue.svg)](https://github.com/yourusername/linuxdo-tag-filter)
+[![Version](https://img.shields.io/badge/version-4.1.0-blue.svg)](https://github.com/Cedriccmh/linuxdo-filter)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-4.0+-orange.svg)](https://www.tampermonkey.net/)
 [![Lines](https://img.shields.io/badge/lines-686-brightgreen.svg)]()
@@ -49,7 +49,17 @@
 
 ### 安装脚本
 
-1. **点击** [`linuxdo-tag-filter.user.js`](linuxdo-tag-filter.user.js) 查看脚本
+#### 方法一：一键安装（推荐）⭐
+
+**点击下方链接，Tampermonkey 会自动弹出安装提示：**
+
+🚀 **[点击安装 linuxdo-tag-filter.user.js](https://raw.githubusercontent.com/Cedriccmh/linuxdo-filter/main/linuxdo-tag-filter.user.js)**
+
+然后访问 [Linux.do](https://linux.do) 开始使用 🎉
+
+#### 方法二：手动安装
+
+1. **查看** [linuxdo-tag-filter.user.js](linuxdo-tag-filter.user.js) 脚本源码
 2. **复制** 全部代码
 3. **打开** Tampermonkey → 创建新脚本
 4. **粘贴** 并保存 (Ctrl+S)
@@ -382,9 +392,9 @@ location.reload();
 
 欢迎贡献！如果你有任何想法或发现了 bug：
 
-1. 🐛 [提交 Issue](https://github.com/yourusername/linuxdo-tag-filter/issues)
+1. 🐛 [提交 Issue](https://github.com/Cedriccmh/linuxdo-filter/issues)
 2. 🔧 Fork 项目并提交 Pull Request
-3. ⭐ 给项目点个 Star
+3. ⭐ 给项目点个 [Star](https://github.com/Cedriccmh/linuxdo-filter)
 
 ## 📄 许可证
 
@@ -396,6 +406,6 @@ location.reload();
 
 **如果这个脚本帮到了你，请给个 ⭐ Star！**
 
-[Linux.do 论坛](https://linux.do) • [Tampermonkey](https://www.tampermonkey.net/) • [问题反馈](https://github.com/yourusername/linuxdo-tag-filter/issues)
+[Linux.do 论坛](https://linux.do) • [Tampermonkey](https://www.tampermonkey.net/) • [问题反馈](https://github.com/Cedriccmh/linuxdo-filter/issues)
 
 </div>
