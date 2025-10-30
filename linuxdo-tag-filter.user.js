@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Linux.do 标签黑名单过滤器
 // @namespace    http://tampermonkey.net/
-// @version      4.0.0
+// @version      4.1.0
 // @description  根据标签(tag)过滤 topics，黑名单模式。支持自动加载更多，无感浏览体验。
 // @author       Cedric
 // @match        *://linux.do/*
@@ -342,7 +342,7 @@
     }
 
     // --- 初始化 ---
-    console.log('[标签过滤器] v4.0.0 初始化中...');
+    console.log('[标签过滤器] v4.1.0 初始化中...');
     debugLog('当前配置:', config);
 
     // 1. 初始化统计数据
@@ -383,6 +383,8 @@
         let isLoading = false;
         let discourseReady = false;
         let discourseCheckAttempts = 0;
+        let topicObserver = null; // 保存 topic DOM 观察器引用
+        let currentUrl = window.location.href; // 当前 URL
 
         /**
          * 等待 Discourse 完全加载（轮询检测）
@@ -539,10 +541,29 @@
         }
 
         /**
+         * 清理自动加载监听器
+         */
+        function cleanupAutoLoad() {
+            if (loadObserver) {
+                loadObserver.disconnect();
+                loadObserver = null;
+                debugLog('✓ 清理滚动监听器');
+            }
+            if (topicObserver) {
+                topicObserver.disconnect();
+                topicObserver = null;
+                debugLog('✓ 清理 topic DOM 观察器');
+            }
+        }
+
+        /**
          * 初始化自动加载（在 Discourse 加载完成后）
          */
         function initAutoLoad() {
             debugLog('初始化自动加载...');
+            
+            // 清理旧的监听器（如果存在）
+            cleanupAutoLoad();
             
             // 验证可用性
             if (!getDiscourseTopicList()) {
@@ -559,7 +580,7 @@
             // 监听 DOM 变化
             const container = document.querySelector('.topic-list tbody, table.topic-list tbody');
             if (container) {
-                const topicObserver = new MutationObserver(() => {
+                topicObserver = new MutationObserver(() => {
                     setTimeout(checkAndLoad, 500);
                 });
                 
@@ -583,6 +604,77 @@
 
         // 延迟启动
         setTimeout(setupAutoLoad, 1000);
+
+        /**
+         * 监听 URL 变化（SPA 路由切换）
+         */
+        function monitorUrlChanges() {
+            // 监听 pushState 和 replaceState
+            const originalPushState = history.pushState;
+            const originalReplaceState = history.replaceState;
+
+            history.pushState = function() {
+                originalPushState.apply(this, arguments);
+                handleUrlChange();
+            };
+
+            history.replaceState = function() {
+                originalReplaceState.apply(this, arguments);
+                handleUrlChange();
+            };
+
+            // 监听 popstate（浏览器前进/后退）
+            window.addEventListener('popstate', handleUrlChange);
+        }
+
+        /**
+         * 处理 URL 变化
+         */
+        function handleUrlChange() {
+            const newUrl = window.location.href;
+            
+            // URL 没有变化，跳过
+            if (newUrl === currentUrl) {
+                return;
+            }
+            
+            debugLog(`URL 变化: ${currentUrl} → ${newUrl}`);
+            currentUrl = newUrl;
+            
+            // 检测是否回到了主页面/列表页
+            const isTopicListPage = 
+                newUrl.includes('/latest') || 
+                newUrl.includes('/top') || 
+                newUrl.includes('/hot') ||
+                newUrl.match(/linux\.do\/?$/); // 主页
+            
+            if (isTopicListPage) {
+                debugLog('✓ 检测到返回列表页，重新初始化自动加载');
+                
+                // 重置状态
+                isLoading = false;
+                discourseCheckAttempts = 0;
+                
+                // 延迟重新初始化，等待 DOM 更新
+                setTimeout(() => {
+                    if (discourseReady) {
+                        // Discourse 已就绪，直接初始化
+                        initAutoLoad();
+                    } else {
+                        // 否则等待 Discourse 就绪
+                        waitForDiscourse(() => {
+                            setTimeout(initAutoLoad, 1000);
+                        });
+                    }
+                }, 1500);
+            } else {
+                debugLog('进入非列表页，清理自动加载监听器');
+                cleanupAutoLoad();
+            }
+        }
+
+        // 启动 URL 监听
+        monitorUrlChanges();
     }
 
     console.log('[标签过滤器] 脚本初始化完成');

@@ -4,10 +4,10 @@
 
 **🎯 一个简洁高效的 Tampermonkey 脚本，帮你过滤 Linux.do 论坛中不想看的内容**
 
-[![Version](https://img.shields.io/badge/version-4.0.0-blue.svg)](https://github.com/yourusername/linuxdo-tag-filter)
+[![Version](https://img.shields.io/badge/version-4.1.0-blue.svg)](https://github.com/yourusername/linuxdo-tag-filter)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-4.0+-orange.svg)](https://www.tampermonkey.net/)
-[![Lines](https://img.shields.io/badge/lines-594-brightgreen.svg)]()
+[![Lines](https://img.shields.io/badge/lines-686-brightgreen.svg)]()
 
 [特性](#-特性) • [安装](#-安装) • [使用](#-使用) • [配置](#-配置) • [FAQ](#-faq)
 
@@ -200,11 +200,12 @@ location.reload();
 <details>
 <summary><b>脚本会影响性能吗？</b></summary>
 
-不会！v4.0.0 经过激进优化：
-- ✅ 代码量减少 33.5% (893 → 594 行)
+不会！v4.x 经过精心优化：
+- ✅ 代码精简高效（686 行）
 - ✅ 智能去重，避免重复处理
 - ✅ 即时过滤，零延迟
 - ✅ 高效统计，实时更新
+- ✅ 智能清理，避免内存泄漏
 
 </details>
 
@@ -222,6 +223,26 @@ location.reload();
 </details>
 
 <details>
+<summary><b>点击帖子后返回，自动加载还有效吗？</b></summary>
+
+有效！v4.1.0 已修复此问题。
+
+**工作原理**：
+1. 脚本监听 URL 变化（SPA 路由切换）
+2. 检测到返回列表页时，自动重新初始化自动加载
+3. 清理旧的监听器，避免内存泄漏
+
+**支持场景**：
+- ✅ 浏览器前进/后退
+- ✅ 点击论坛内链接
+- ✅ 从帖子详情返回
+- ✅ 不同列表页切换
+
+**提示**：开启调试模式可查看详细的路由切换日志
+
+</details>
+
+<details>
 <summary><b>如何开启调试模式？</b></summary>
 
 1. 点击菜单中的 **"调试模式"**
@@ -230,16 +251,38 @@ location.reload();
 
 **调试日志示例**：
 ```
-[标签过滤器] v4.0.0 初始化中...
+[标签过滤器] v4.1.0 初始化中...
 [标签过滤器] ✓ CSS 样式已注入
 [标签过滤器] ✓ 初始过滤完成：已过滤 5/30 个 topics
 [标签过滤器] ✓ Discourse 已加载（第 3 次检测）
 [标签过滤器] ✓ 自动加载已启动（API调用 + 提前800px触发）
+[标签过滤器] URL 变化: https://linux.do/t/12345 → https://linux.do/latest
+[标签过滤器] ✓ 检测到返回列表页，重新初始化自动加载
 ```
 
 </details>
 
 ## 🔄 更新日志
+
+### v4.1.0 (2025-10-30) - SPA 路由修复 🔧
+
+**Bug 修复**
+- 🐛 **修复自动加载失效问题** - 点击进入帖子后返回主页面，自动加载功能不再失效
+- 🔄 **SPA 路由监听** - 监听 `pushState`、`replaceState` 和 `popstate` 事件
+- ♻️ **智能重新初始化** - 返回列表页时自动重新初始化自动加载功能
+- 🧹 **资源清理** - 离开列表页时清理监听器，避免内存泄漏
+
+**技术改进**
+- ✅ 监听 URL 变化（`history.pushState/replaceState/popstate`）
+- ✅ 检测列表页路径（`/latest`、`/top`、`/hot`、主页）
+- ✅ 清理旧的 IntersectionObserver 和 MutationObserver
+- ✅ 延迟重新初始化，等待 DOM 更新完成
+
+**适用场景**
+- ✅ 浏览器前进/后退按钮
+- ✅ 点击论坛内部链接
+- ✅ 从帖子详情返回列表
+- ✅ 在不同列表页间切换
 
 ### v4.0.0 (2025-10-30) - 激进优化版 ⭐
 
@@ -311,7 +354,19 @@ location.reload();
 ┌───▼───┐    ┌───▼───┐    ┌───▼───┐
 │ 过滤器  │    │ 滚动监听 │    │ DOM监听 │
 │ 立即过滤 │    │ 800px   │    │ 智能补充 │
-└────────┘    └────────┘    └────────┘
+└────────┘    └────────┘    └───┬───┘
+                                 │
+                         ┌───────▼───────┐
+                         │  SPA 路由监听   │
+                         │  URL 变化检测   │
+                         └───────┬───────┘
+                                 │
+                    ┌────────────┴────────────┐
+                    │                         │
+              ┌─────▼──────┐         ┌───────▼──────┐
+              │ 返回列表页   │         │  进入帖子页   │
+              │ 重新初始化   │         │  清理监听器   │
+              └────────────┘         └──────────────┘
 ```
 
 **核心技术**
@@ -319,6 +374,9 @@ location.reload();
 - `IntersectionObserver` - 滚动位置监听
 - `unsafeWindow` - 访问页面对象
 - Discourse Internal API - 直接调用加载
+- `History API` - 监听 SPA 路由变化（v4.1.0+）
+  - `pushState` / `replaceState` - 主动路由切换
+  - `popstate` - 浏览器前进/后退
 
 ## 🤝 贡献
 
